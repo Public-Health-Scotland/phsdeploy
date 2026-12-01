@@ -28,6 +28,7 @@ Imports:
     openssl,
     rlang (>= 1.1.0),
     rsconnect (>= 1.11.2),
+    stats,
     utils,
     withr
 Config/roxygen2/version: 8.1.0

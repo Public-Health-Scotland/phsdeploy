@@ -1,5 +1,6 @@
 # phsdeploy (development version)
 
+* New `app_sizes()` finds the size of apps on a server, read only, to size the storage for archiving or moving them. It takes one app or several, by id or name, or sizes every app, and gives each app's size compressed, as stored, and unpacked. It works for shinyapps.io and internal Connect, choosing the right way for each, and says so plainly for Connect Cloud, whose API doesn't report sizes yet. In an interactive session it prints a summary, which `app_sizes_summary()` also gives.
 * New `sio_list_apps()` lists the apps on the shinyapps.io account, read only, while they move to Connect Cloud. It reads `PHSDEPLOY_SIO_ACCOUNT`, `PHSDEPLOY_SIO_TOKEN` and `PHSDEPLOY_SIO_SECRET`, through `phsdeploy_config("sio")`, or takes values from `phsdeploy_sio_config()`.
 * New `int_list_people()` lists an internal item's owner and access list, with each user's and group's name.
 * New `int_list_users()` lists every internal Connect user, for choosing people by name or email. Check 12 lists them too.
