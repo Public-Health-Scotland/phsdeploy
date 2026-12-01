@@ -57,9 +57,9 @@ downloaded. A few hundred apps take a minute or two.
 size is read from the bundle's last 4 bytes, as for shinyapps.io, where
 the server allows that. Only the content the key can see is included,
 which is everything for an administrator's key.
-\item \code{"cld"}, Connect Cloud: its API doesn't report sizes or offer bundle
-downloads yet, so this gives an error of class
-\code{phsdeploy_not_supported}.
+\item \code{"cld"}, Connect Cloud: its API doesn't report sizes, so this gives an
+error of class \code{phsdeploy_not_supported}. \code{\link[=download_bundles]{download_bundles()}} can save an
+item's source, and gives its size once saved.
 }
 
 Only the active bundle is counted. Earlier bundles aren't all kept, and

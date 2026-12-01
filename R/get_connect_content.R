@@ -161,7 +161,7 @@ format_bundle_id <- function(x, call = rlang::caller_env()) {
 file_sha256 <- function(path) {
   con <- file(path, "rb")
   on.exit(close(con), add = TRUE)
-  as.character(openssl::sha256(con))
+  as.vector(as.character(openssl::sha256(con)))
 }
 
 #' Unpack a bundle safely

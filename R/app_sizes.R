@@ -14,9 +14,9 @@
 #'   size is read from the bundle's last 4 bytes, as for shinyapps.io, where
 #'   the server allows that. Only the content the key can see is included,
 #'   which is everything for an administrator's key.
-#' * `"cld"`, Connect Cloud: its API doesn't report sizes or offer bundle
-#'   downloads yet, so this gives an error of class
-#'   `phsdeploy_not_supported`.
+#' * `"cld"`, Connect Cloud: its API doesn't report sizes, so this gives an
+#'   error of class `phsdeploy_not_supported`. [download_bundles()] can save an
+#'   item's source, and gives its size once saved.
 #'
 #' Only the active bundle is counted. Earlier bundles aren't all kept, and
 #' anything an app writes while running isn't part of its bundle.
@@ -55,15 +55,7 @@
 app_sizes <- function(apps = NULL, server = c("sio", "int", "cld"), config = NULL,
                       summary = rlang::is_interactive(), max_active = 8L) {
   server <- rlang::arg_match(server)
-  if (!is.null(apps)) {
-    if (!(is.character(apps) || is.numeric(apps)) || anyNA(apps) || length(apps) == 0L) {
-      cli::cli_abort(
-        "{.arg apps} must be app ids or names, or {.code NULL}.",
-        class = c("phsdeploy_bad_argument", "phsdeploy_error")
-      )
-    }
-    apps <- unique(format_app_ids(apps))
-  }
+  apps <- check_apps_arg(apps)
   method <- size_methods[[server]]
   if (is.null(method$sizes)) {
     cli::cli_abort(
@@ -98,7 +90,7 @@ size_methods <- list(
   cld = list(
     label = "Connect Cloud",
     sizes = NULL,
-    why = "Its API doesn't report bundle sizes or offer bundle downloads."
+    why = "Its API doesn't report bundle sizes."
   )
 )
 
@@ -225,6 +217,7 @@ int_sizes <- function(config, apps, max_active, call) {
       httr2::req_headers(Authorization = paste("Key", client$api_key), .redact = "Authorization") |>
       httr2::req_user_agent(cloud_user_agent) |>
       httr2::req_timeout(60) |>
+      httr2::req_options(followlocation = 0L) |>
       httr2::req_error(is_error = function(resp) FALSE) |>
       httr2::req_retry(max_tries = 3L)
   }
@@ -236,7 +229,7 @@ int_sizes <- function(config, apps, max_active, call) {
   }
   for (i in seq_along(rows)) {
     resp <- resps[[i]]
-    if (!inherits(resp, "httr2_response") || httr2::resp_status(resp) >= 400L) {
+    if (!inherits(resp, "httr2_response") || httr2::resp_status(resp) >= 300L) {
       sizes$problem[rows[i]] <- if (inherits(resp, "httr2_response")) {
         paste0("Connect answered with status ", httr2::resp_status(resp), ".")
       } else {

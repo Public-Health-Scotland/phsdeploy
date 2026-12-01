@@ -22,6 +22,7 @@ Depends:
 Imports: 
     cli,
     connectapi (>= 0.11.0),
+    curl,
     fs,
     httr2 (>= 1.2.0),
     jsonlite,

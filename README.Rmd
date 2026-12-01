@@ -63,6 +63,7 @@ Settings come from environment variables (`phsdeploy_config()`), or from values 
 | Cloud users and collaborators | `cloud_me()`, `cloud_list_users()`, `cloud_list_collaborators()`, `cloud_add_collaborator()`, `cloud_remove_collaborator()`, `cloud_sync_collaborators()`, `match_cloud_users()` |
 | shinyapps.io (read only) | `sio_list_apps()` |
 | App sizes (read only) | `app_sizes()`, `app_sizes_summary()` |
+| Bundle downloads (read only) | `download_bundles()`, `bundle_changes()` |
 
 A typical deploy, with every deployer made a collaborator so any of them can update the item later:
 
