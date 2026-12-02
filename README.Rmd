@@ -54,7 +54,7 @@ Settings come from environment variables (`phsdeploy_config()`), or from values 
 |---|---|
 | Connecting | `phs_connect_int()`, `phs_connect_cld()` |
 | Internal content | `list_int_content()`, `get_int_content()`, `get_int_content_bundles()` |
-| Internal access and groups | `int_list_access()`, `int_list_people()`, `int_add_group_access()`, `int_remove_access()`, `int_find_group()`, `int_group_members()` |
+| Internal access and groups | `int_list_access()`, `int_list_people()`, `int_add_group_access()`, `int_remove_access()`, `int_find_group()`, `int_group_members()`, `int_list_users()` |
 | Internal tags | `int_list_tags()`, `int_content_tags()`, `int_add_tag()`, `int_remove_tag()` |
 | Deploying to Cloud | `deploy_bundle()` |
 | Cloud items | `cloud_list_content()`, `cloud_get_content()`, `cloud_set_access()`, `cloud_set_details()`, `cloud_rename_address()`, `cloud_delete_content()` |
@@ -62,6 +62,8 @@ Settings come from environment variables (`phsdeploy_config()`), or from values 
 | Cloud domains | `cloud_list_domains()`, `cloud_public_url()` |
 | Cloud users and collaborators | `cloud_me()`, `cloud_list_users()`, `cloud_list_collaborators()`, `cloud_add_collaborator()`, `cloud_remove_collaborator()`, `cloud_sync_collaborators()`, `match_cloud_users()` |
 | shinyapps.io (read only) | `sio_list_apps()` |
+| App sizes (read only) | `app_sizes()`, `app_sizes_summary()` |
+| Bundle downloads (read only) | `download_bundles()`, `bundle_changes()` |
 
 A typical deploy, with every deployer made a collaborator so any of them can update the item later:
 
