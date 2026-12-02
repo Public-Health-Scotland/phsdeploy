@@ -9,6 +9,7 @@ download_bundles(
   apps = NULL,
   server = c("sio", "int", "cld"),
   config = NULL,
+  bundle_ids = NULL,
   max_active = 8L,
   max_tries = 3L,
   log = file.path(dir, "bundles.csv"),
@@ -28,6 +29,11 @@ Connect) or \code{"cld"} (Connect Cloud).}
 
 \item{config}{A \code{phsdeploy_config} with the part \code{server} needs, by default
 read from the environment with \code{phsdeploy_config(server)}.}
+
+\item{bundle_ids}{Internal Connect only: the bundle to save for each of
+\code{apps}, in the same order, such as the bundle approved for release.
+\code{NULL}, the default, saves each app's active bundle. \code{NA} for an app
+also saves its active bundle.}
 
 \item{max_active}{How many downloads to run at once.}
 

@@ -26,6 +26,10 @@ Reads the settings needed from environment variables (normally set in
 variable is reported in one error, so they can all be fixed at once.
 }
 \details{
+When none of a part's variables are set, its product's default server
+from \code{\link[=add_server]{add_server()}} is used instead, with its credential from
+\code{\link[=set_credential]{set_credential()}}. See \code{\link[=list_servers]{list_servers()}}.
+
 Variables read:
 \itemize{
 \item The PHS Connect internal server (\code{needs = "int"}):
