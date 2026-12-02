@@ -4,6 +4,10 @@
 #' `.Renviron`) and returns them as one object. Every missing or invalid
 #' variable is reported in one error, so they can all be fixed at once.
 #'
+#' When none of a part's variables are set, its product's default server
+#' from [add_server()] is used instead, with its credential from
+#' [set_credential()]. See [list_servers()].
+#'
 #' Variables read:
 #' * The PHS Connect internal server (`needs = "int"`):
 #'   * `PHSDEPLOY_INT_URL`: the server URL
@@ -40,6 +44,10 @@
 #' }
 phsdeploy_config <- function(needs = c("int", "cld")) {
   needs <- rlang::arg_match(needs, c("int", "cld", "sio"), multiple = TRUE)
+  registered <- config_from_default_servers(needs)
+  if (!is.null(registered)) {
+    return(registered)
+  }
 
   missing <- character()
   invalid <- character()
@@ -83,6 +91,35 @@ phsdeploy_config <- function(needs = c("int", "cld")) {
   }
 
   new_phsdeploy_config(int = int, cld = cld, sio = sio)
+}
+
+#' A configuration from each part's default server
+#'
+#' Used when none of a part's environment variables (`PHSDEPLOY_INT_*`,
+#' `PHSDEPLOY_CLD_*`, `PHSDEPLOY_SIO_*`) are set and a default server of that
+#' product has been registered with [add_server()]. If any part has neither,
+#' the variables are read as before, so the error names them.
+#'
+#' @param needs The parts needed.
+#' @return A `phsdeploy_config`, or `NULL`.
+#' @noRd
+config_from_default_servers <- function(needs) {
+  products <- c(int = "connect", cld = "cloud", sio = "shinyapps")
+  path <- servers_path()
+  parts <- list()
+  for (part in needs) {
+    env <- Sys.getenv()
+    set <- env[grepl(paste0("^PHSDEPLOY_", toupper(part), "_"), names(env))]
+    if (any(nzchar(set))) {
+      return(NULL)
+    }
+    name <- tryCatch(default_server_name(products[[part]], path), phsdeploy_unknown_server = function(e) NULL)
+    if (is.null(name)) {
+      return(NULL)
+    }
+    parts[[part]] <- server_config(name, path)[[part]]
+  }
+  new_phsdeploy_config(int = parts$int, cld = parts$cld, sio = parts$sio)
 }
 
 #' Build a configuration from values

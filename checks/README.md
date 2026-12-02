@@ -21,7 +21,7 @@ Or all of them in order, without questions:
 
 ```r
 Sys.setenv(PHSDEPLOY_CHECK_CONFIRM = "yes")
-for (check in sprintf("checks/%02d-*.R", c(0:13, 16:17, 14))) source(Sys.glob(check))
+for (check in sprintf("checks/%02d-*.R", c(0:13, 16:18, 14))) source(Sys.glob(check))
 ```
 
 ## What you'll see
@@ -52,6 +52,7 @@ If a first deploy fails part-way (for example on a network timeout), run the sam
 | `15-shinyapps.R` | The shinyapps.io account's apps and their sizes, read only. Needs the `PHSDEPLOY_SIO_*` variables | Nothing |
 | `16-connect-to-connect.R` | Deploys the test app's bundle to a second internal item, refuses an item to itself, and rolls back. Run before `14-delete.R` | Creates 1 item on the internal server, adds bundles to the test app |
 | `17-permissions.R` | Your role and permissions on internal Connect, and the permission names Connect Cloud lists. Run before `14-delete.R` | Nothing |
+| `18-servers.R` | Every server and account set up, and that each with a credential connects | Nothing |
 
 `12` uses the group `PHS-PositConnect-TEST-RM`, or the one named in `PHSDEPLOY_CHECK_GROUP`. `13` matches the group `PHS-PositConnect-PROD-Admin`, or the one in `PHSDEPLOY_CHECK_DEPLOYER_GROUP`, and only changes collaborators when `PHSDEPLOY_CHECK_CLOUD_USER` is set to a colleague's Cloud email, since Cloud doesn't let you add yourself.
 
