@@ -12,7 +12,7 @@ source("checks/_helpers.R")
 
 state <- check_state()
 cloud_ids <- unlist(state[c("cloud_basic_id", "cloud_custom_id")])
-internal_guids <- unlist(state[c("int_basic_guid", "int_phsshiny_guid")])
+internal_guids <- unlist(state[c("int_basic_guid", "int_phsshiny_guid", "int_live_guid")])
 if (!length(cloud_ids) && !length(internal_guids)) stop("Nothing recorded to delete.")
 
 check_confirm(paste(

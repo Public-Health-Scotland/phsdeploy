@@ -320,6 +320,8 @@ int_remove_tag <- function(client = phs_connect_int(), guid, tag_id) {
 #' @param path The path after `__api__/`, such as `"v1/content"`.
 #' @param query A named list of query parameters.
 #' @param body A list sent as JSON, or `NULL`.
+#' @param body_path A file sent as the body, streamed from disk, or `NULL`.
+#'   Used for uploading bundles.
 #' @param allow Statuses of 300 or above to accept, returning `NULL`.
 #' @param call The environment of the calling function, shown in errors.
 #' @return The parsed body. A listing comes back as its list of records,
@@ -328,7 +330,7 @@ int_remove_tag <- function(client = phs_connect_int(), guid, tag_id) {
 #'   server wasn't reached).
 #' @noRd
 int_call <- function(client, method, path, query = list(), body = NULL,
-                     allow = integer(), call = rlang::caller_env()) {
+                     body_path = NULL, allow = integer(), call = rlang::caller_env()) {
   check_int_client(client, call = call)
   req <- httr2::request(sub("/+$", "", client$server))
   req <- httr2::req_url_path_append(req, "__api__", path)
@@ -338,6 +340,10 @@ int_call <- function(client, method, path, query = list(), body = NULL,
   req <- httr2::req_timeout(req, 60)
   if (length(query)) req <- httr2::req_url_query(req, !!!query)
   if (!is.null(body)) req <- httr2::req_body_json(req, body, auto_unbox = TRUE)
+  if (!is.null(body_path)) {
+    req <- httr2::req_body_file(req, body_path, type = "application/gzip")
+    req <- httr2::req_timeout(req, 600)
+  }
   req <- httr2::req_retry(
     req,
     max_tries = 3,

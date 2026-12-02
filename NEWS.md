@@ -1,5 +1,10 @@
 # phsdeploy (development version)
 
+* New `connect_deploy_bundle()` deploys a bundle from one Posit Connect item to another on the same server, such as from test to live. It checks your access to both items, that the content types match and that the target isn't locked before uploading anything, warns when the target lacks an environment variable the source has, and returns the bundle the target ran before, for rolling back.
+* New `connect_upload_bundle()` adds a bundle to a Connect item without making it active.
+* New `connect_activate_bundle()` makes an earlier bundle of a Connect item active, to roll back. It checks the bundle is the item's first, returns the bundle active before, and raises `phsdeploy_connect_deploy_timeout` if Connect is still building when `wait` runs out.
+* New `connect_me()`, `connect_permissions()`, `connect_permissions_frame()` and `cloud_permissions()` say what a credential can do to an item, with a reason for each refusal, so an app can offer only the actions that will work.
+* New checks: `16-connect-to-connect.R` and `17-permissions.R`.
 * New `download_bundles()` saves the active bundles of one app, several or every app on a server, several at once, checking each file and logging every attempt to a CSV file that can be joined to another source. Running it again resumes, and never overwrites. It waits for disk space on storage that grows only once it is needed. It works for shinyapps.io and internal Connect, and, as an experiment, for Connect Cloud, where it saves the source snapshot behind the website's Download Source button.
 * New `bundle_changes()` finds the apps deployed since their bundles were saved, without downloading anything.
 * `app_sizes()` no longer follows redirects with internal Connect's key.
