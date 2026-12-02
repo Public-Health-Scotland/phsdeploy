@@ -41,6 +41,10 @@
 #' @param apps App ids or names, one or several. `NULL`, the default, downloads
 #'   **every** app on the server. Ids are safest. On internal Connect an id is the content's
 #'   GUID, and on Connect Cloud a name is the item's title.
+#' @param bundle_ids Internal Connect only: the bundle to save for each of
+#'   `apps`, in the same order, such as the bundle approved for release.
+#'   `NULL`, the default, saves each app's active bundle. `NA` for an app
+#'   also saves its active bundle.
 #' @param server Which server: `"sio"` (shinyapps.io), `"int"` (internal
 #'   Connect) or `"cld"` (Connect Cloud).
 #' @param config A `phsdeploy_config` with the part `server` needs, by default
@@ -75,6 +79,7 @@
 #' table(saved$status)
 #' }
 download_bundles <- function(dir, apps = NULL, server = c("sio", "int", "cld"), config = NULL,
+                             bundle_ids = NULL,
                              max_active = 8L, max_tries = 3L,
                              log = file.path(dir, "bundles.csv"), quiet = FALSE,
                              space_wait = 1800) {
@@ -84,9 +89,11 @@ download_bundles <- function(dir, apps = NULL, server = c("sio", "int", "cld"), 
   check_count(max_active, "max_active")
   check_count(max_tries, "max_tries")
   check_count(space_wait, "space_wait")
+  bundle_ids <- check_bundle_ids_arg(bundle_ids, apps, server)
   apps <- check_apps_arg(apps)
   config <- config %||% phsdeploy_config(server)
   found <- bundle_methods[[server]]$find(config, apps, max_active)
+  if (!is.null(bundle_ids)) found <- pick_bundles(found, names(bundle_ids), bundle_ids)
 
   fs::dir_create(dir)
   fs::dir_create(dirname(log))
@@ -484,6 +491,61 @@ add_missing_apps <- function(found, missing, server) {
   gone$format <- none
   gone$status <- rep("not_found", length(missing))
   rbind(found, gone)
+}
+
+#' Check a `bundle_ids` argument
+#'
+#' @param bundle_ids The value to check.
+#' @param apps The `apps` argument, before it is tidied.
+#' @param server The server's code.
+#' @param call The environment to report errors from.
+#' @return `NULL`, or a named character vector: bundle ids named by app,
+#'   without `NA`s.
+#' @noRd
+check_bundle_ids_arg <- function(bundle_ids, apps, server, call = rlang::caller_env()) {
+  if (is.null(bundle_ids)) return(NULL)
+  if (!identical(server, "int")) {
+    cli::cli_abort(
+      "{.arg bundle_ids} works only for internal Connect ({.code server = \"int\"}).",
+      class = c("phsdeploy_bad_argument", "phsdeploy_error"),
+      call = call
+    )
+  }
+  if (is.null(apps) || length(bundle_ids) != length(apps) || anyDuplicated(apps)) {
+    cli::cli_abort(
+      "{.arg bundle_ids} needs one bundle id for each of {.arg apps}, with no app twice.",
+      class = c("phsdeploy_bad_argument", "phsdeploy_error"),
+      call = call
+    )
+  }
+  ids <- vapply(bundle_ids, function(id) {
+    if (is.na(id)) NA_character_ else check_int_id(id, "bundle_ids", call = call)
+  }, character(1), USE.NAMES = FALSE)
+  names(ids) <- format_app_ids(apps)
+  ids[!is.na(ids)]
+}
+
+#' Point apps at chosen bundles instead of their active ones
+#'
+#' The bundle's created time isn't in the listing, so it is left empty.
+#' Whether the bundle exists is found out when it is downloaded. An app
+#' never deployed has no bundles, so it is left as it is.
+#'
+#' @param found A frame from a `find` method.
+#' @param apps App ids or names.
+#' @param bundle_ids Their bundle ids.
+#' @return `found`, with those apps' `bundle_id` changed.
+#' @noRd
+pick_bundles <- function(found, apps, bundle_ids) {
+  for (i in seq_along(apps)) {
+    row <- which(found$app_id %in% apps[[i]] | found$app_name %in% apps[[i]])
+    row <- row[found$status[row] %in% "ready"]
+    if (!length(row)) next
+    found$bundle_id[row] <- bundle_ids[[i]]
+    found$bundle_created[row] <- NA_character_
+    found$status[row] <- "ready"
+  }
+  found
 }
 
 #' Check and tidy an `apps` argument
